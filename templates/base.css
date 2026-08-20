@@ -1,0 +1,610 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Newspaper CSS
+   A3 broadsheet layout matching reference design
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Page Setup (A3 Broadsheet) ─── */
+@page {
+    size: 297mm 420mm;
+    margin: 6mm 7mm 6mm 7mm;
+}
+
+/* ─── Font Faces ─── */
+@font-face {
+    font-family: 'NewsDeva';
+    src: url('../fonts/NotoSansDevanagari-Regular.ttf');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDeva';
+    src: url('../fonts/NotoSansDevanagari-Medium.ttf');
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDeva';
+    src: url('../fonts/NotoSansDevanagari-SemiBold.ttf');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDeva';
+    src: url('../fonts/NotoSansDevanagari-Bold.ttf');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDeva';
+    src: url('../fonts/NotoSansDevanagari-ExtraBold.ttf');
+    font-weight: 800;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDevaCond';
+    src: url('../fonts/NotoSansDevanagari_Condensed-Regular.ttf');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDevaCond';
+    src: url('../fonts/NotoSansDevanagari_Condensed-Bold.ttf');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'NewsDevaCond';
+    src: url('../fonts/NotoSansDevanagari_Condensed-ExtraBold.ttf');
+    font-weight: 800;
+    font-style: normal;
+}
+
+/* ─── CSS Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── Root Variables ─── */
+:root {
+    --c-ink: #111111;
+    --c-red: #D32F2F;           /* Reference header red: ~[211,47,47] */
+    --c-dark-red: #D32F2F;      /* Red for lead headline */
+    --c-logo-red: #D32F2F;      /* Masthead title - red */
+    --c-pink: #C2185B;          /* Reference pink accent: ~[194,24,91] */
+    --c-black: #000000;
+    --c-white: #ffffff;
+    --c-masthead-bg: #ffffff;   /* White masthead background */
+    --c-blue: #0d47a1;
+    --c-yellow: #fbc02d;
+    --c-muted: #555555;
+    --c-rule: #9e9e9e;
+    --c-light-bg: #f5f5f5;
+    --c-cream: #fffdf4;
+    --c-light-grey: #e8e8e0;
+    --c-yellow-bg: #fff8d6;
+
+    /* Typography */
+    --font-main: 'NewsDeva', 'Noto Sans Devanagari', sans-serif;
+    --font-cond: 'NewsDevaCond', 'Noto Sans Devanagari', sans-serif;
+
+    /* Spacing */
+    --gap: 3mm;
+    --gap-sm: 1.5mm;
+    --pad: 2mm;
+}
+
+/* ─── Base Typography ─── */
+body {
+    font-family: var(--font-main);
+    font-size: 10pt;
+    line-height: 1.25;
+    color: var(--c-ink);
+    -webkit-font-smoothing: antialiased;
+    text-align: justify;
+}
+
+/* ─── Page Container ─── */
+.page {
+    width: 283mm;     /* 297 - 14mm margins */
+    background: white;
+    position: relative;
+    page-break-after: always;
+    page-break-inside: auto;
+    overflow: visible;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PAGE 1 MASTHEAD
+   ═══════════════════════════════════════════════════════════════════ */
+
+.masthead {
+    width: 100%;
+    position: relative;
+    border-bottom: 4px solid var(--c-black);
+    margin-bottom: 2mm;
+    background: var(--c-masthead-bg);
+}
+
+/* Top tag line */
+.masthead-tag {
+    background: var(--c-white);
+    color: var(--c-black);
+    font-size: 9pt;
+    font-weight: 700;
+    padding: 1mm 0mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--c-black);
+}
+
+/* White banner with red newspaper name */
+.masthead-banner {
+    background: var(--c-white);
+    padding: 2mm 0mm 1mm 0mm;
+    position: relative;
+    min-height: 35mm;
+    text-align: center;
+}
+
+.masthead-title {
+    font-family: var(--font-cond);
+    font-size: 90pt;
+    font-weight: 900;
+    color: var(--c-logo-red);
+    letter-spacing: -2pt;
+    line-height: 0.9;
+    flex: 1;
+    text-align: center;
+    transform: scaleY(1.2);
+    transform-origin: center;
+    text-shadow: 1px 1px 0 #000, -0.5px -0.5px 0 #000;
+}
+
+.masthead-editor {
+    position: absolute;
+    right: 0mm;
+    bottom: 2mm;
+    text-align: right;
+    color: var(--c-black);
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    border: 1px solid var(--c-black);
+    padding: 1mm;
+    background: white;
+}
+
+.masthead-editor-info {
+    text-align: right;
+    font-size: 9pt;
+    line-height: 1.4;
+}
+
+.masthead-editor-title {
+    font-weight: 700;
+    font-size: 10pt;
+}
+
+.masthead-portrait {
+    width: 28mm;
+    height: 35mm;
+    object-fit: cover;
+    border: 1px solid var(--c-black);
+}
+
+/* Date/info bar below masthead */
+.masthead-info-bar {
+    background: var(--c-black);
+    color: var(--c-white);
+    font-size: 8pt;
+    padding: 1.5mm 0mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+}
+
+.masthead-email-box {
+    background: var(--c-yellow);
+    color: var(--c-black);
+    padding: 0.5mm 2mm;
+    border-radius: 4mm;
+    font-weight: bold;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   INNER PAGE HEADER (Pages 2-8)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.inner-header {
+    background: var(--c-pink);
+    color: var(--c-white);
+    padding: 1mm 2mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 8mm;
+    margin-bottom: 2mm;
+}
+
+.inner-header .paper-name {
+    font-family: var(--font-cond);
+    font-size: 20pt;
+    font-weight: 700;
+}
+
+.inner-header .date-text {
+    font-size: 9pt;
+    font-weight: 600;
+}
+
+.inner-header .page-num {
+    font-size: 20pt;
+    font-weight: 800;
+    border-left: 2px solid white;
+    padding-left: 3mm;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════════ */
+
+.footer {
+    display: flex;
+    width: 100%;
+    margin-top: auto;
+    font-size: 8pt;
+    color: var(--c-white);
+    font-weight: 600;
+    position: relative;
+}
+
+.footer-left {
+    background: #e02040;  /* Match inner header red */
+    flex: 0.8;
+    padding: 1.5mm 3mm;
+}
+
+.footer-right {
+    background: #eeeeee;  /* Light gray matching reference */
+    color: var(--c-ink);
+    flex: 0.2;
+    padding: 1.5mm 3mm;
+    text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LEAD HEADLINE (full-width)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.lead-headline {
+    font-family: var(--font-cond);
+    font-weight: 800;
+    font-size: 24pt;
+    line-height: 1.25;
+    background: var(--c-dark-red);
+    color: var(--c-white);
+    padding: 3mm 2mm 4mm 2mm;
+    margin-bottom: 2mm;
+    text-align: center;
+}
+
+.lead-headline.giant {
+    font-size: 28pt;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ARTICLE CARDS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.article {
+    padding: var(--pad);
+    overflow: hidden;
+}
+
+.article-title {
+    font-family: var(--font-cond);
+    font-weight: 700;
+    font-size: 13pt;
+    line-height: 1.15;
+    color: var(--c-ink);
+    margin-bottom: 1mm;
+}
+
+.article-title.large {
+    font-size: 17pt;
+}
+
+.article-title.small {
+    font-size: 11pt;
+}
+
+.article-meta {
+    font-size: 6pt;
+    color: var(--c-muted);
+    margin-bottom: 1mm;
+    padding-bottom: 0.8mm;
+    border-bottom: 0.3pt solid var(--c-rule);
+}
+
+.article-image-wrap {
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 1mm;
+}
+
+.article-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.article-credit {
+    font-size: 5pt;
+    color: var(--c-muted);
+    text-align: right;
+    margin-top: -0.5mm;
+    margin-bottom: 0.5mm;
+}
+
+.article-body {
+    font-size: 10.5pt;
+    line-height: 1.4;
+    text-align: justify;
+    hyphens: auto;
+    word-break: break-word;
+}
+
+.article-body.small {
+    font-size: 9.5pt;
+    line-height: 1.35;
+
+}
+
+.article-body.dense {
+    font-size: 8pt;
+    line-height: 1.22;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   GRID SYSTEM (Flexbox 4-column based)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: -2mm;
+    margin-right: -2mm;
+}
+
+.row.ruled {
+    border-bottom: 1px solid var(--c-rule);
+    padding-bottom: 2mm;
+    margin-bottom: 2mm;
+}
+
+.row.ruled.thick {
+    border-bottom: 2px solid var(--c-ink);
+}
+
+.col-1, .col-2, .col-3, .col-4 {
+    padding-left: 2mm;
+    padding-right: 2mm;
+    box-sizing: border-box;
+}
+
+.col-1 { flex: 0 0 25%; max-width: 25%; display: flex; flex-direction: column; }
+.col-2 { flex: 0 0 50%; max-width: 50%; display: flex; flex-direction: column; }
+.col-3 { flex: 0 0 75%; max-width: 75%; display: flex; flex-direction: column; }
+.col-4 { flex: 0 0 100%; max-width: 100%; display: flex; flex-direction: column; }
+
+/* dynamic-ad removed — replaced by ad-strip in v5 */
+
+/* Old 3-col legacy classes (keeping for backwards compatibility on inner pages temporarily) */
+.col-1of2 { flex: 0 0 50%; padding: 0 2mm; }
+.col-1of3 { flex: 0 0 33.333%; padding: 0 2mm; }
+.col-2of3 { flex: 0 0 66.666%; padding: 0 2mm; }
+.col-2of5 { flex: 0 0 40%; padding: 0 2mm; }
+.col-3of5 { flex: 0 0 60%; padding: 0 2mm; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   UI COMPONENTS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.red-bar-heading {
+    background: var(--c-red);
+    color: var(--c-white);
+    padding: 2mm;
+    text-align: center;
+    font-size: 16pt;
+    font-weight: 800;
+    margin-bottom: 2mm;
+    width: 100%;
+}
+
+/* Horizontal rule separator */
+.hr-rule {
+    border: none;
+    border-top: 0.4pt solid var(--c-rule);
+    margin: var(--gap-sm) 0;
+}
+
+.hr-rule.thick {
+    border-top: 1.5pt solid var(--c-red);
+    margin: 1mm 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   AD STYLES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Ad strip (bottom of news pages) */
+.ad-strip {
+    display: flex;
+    gap: var(--gap);
+    margin-top: auto;
+}
+
+.ad-box {
+    flex: 1;
+    border: 0.5pt solid var(--c-rule);
+    padding: 1.5mm;
+    text-align: center;
+    font-size: 7pt;
+    line-height: 1.3;
+    min-height: 22mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.ad-box .ad-name {
+    font-weight: 700;
+    font-size: 9pt;
+    margin-bottom: 0.5mm;
+}
+
+.ad-box .ad-line {
+    font-size: 7pt;
+    color: var(--c-muted);
+}
+
+.ad-box .ad-phone {
+    font-weight: 700;
+    font-size: 8pt;
+    margin-top: 0.5mm;
+}
+
+.ad-box .ad-image {
+    width: 90%;
+    max-height: 14mm;
+    object-fit: cover;
+    margin-bottom: 1mm;
+}
+
+/* Full ad page grid - Reference style 2x3 grid with cleaner cards */
+.ad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 4mm;
+    flex: 1;
+    padding: 4mm;
+}
+
+.ad-grid-cell {
+    border: 1pt solid var(--c-rule);
+    padding: 5mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ad-grid-cell::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4pt;
+    height: 100%;
+}
+
+.ad-grid-cell .ad-name {
+    font-family: var(--font-cond);
+    font-weight: 800;
+    font-size: 20pt;
+    margin-bottom: 2mm;
+    line-height: 1.15;
+}
+
+.ad-grid-cell .ad-line {
+    font-size: 11pt;
+    color: var(--c-muted);
+    margin-bottom: 3mm;
+    line-height: 1.3;
+}
+
+.ad-grid-cell .ad-phone {
+    font-weight: 700;
+    font-size: 13pt;
+    padding: 1.5mm 4mm;
+    border-radius: 3mm;
+    display: inline-block;
+}
+
+.ad-grid-cell .ad-address {
+    font-size: 9pt;
+    color: var(--c-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PAGE-SPECIFIC LAYOUTS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Page 1 body */
+.page1-body {
+    gap: var(--gap-sm);
+}
+
+/* News page body */
+.news-body {
+    gap: var(--gap-sm);
+    padding-top: 1mm;
+}
+
+/* Page body for inner pages */
+.page-body {
+}
+
+/* Section label */
+.section-label {
+    display: inline-block;
+    background: var(--c-red);
+    color: var(--c-white);
+    font-size: 6pt;
+    font-weight: 700;
+    padding: 0.5mm 2mm;
+    margin-bottom: 0.5mm;
+}
+
+/* Image placeholder (when no image available) */
+.img-placeholder {
+    background: var(--c-light-grey);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7pt;
+    color: var(--c-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════════ */
+
+.text-red { color: var(--c-red); }
+.text-blue { color: var(--c-blue); }
+.text-green { color: var(--c-green); }
+.text-muted { color: var(--c-muted); }
+.text-white { color: var(--c-white); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-justify { text-align: justify; }
+
+.font-cond { font-family: var(--font-cond); }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+
+.bg-red { background-color: var(--c-red); }
+.bg-cream { background-color: var(--c-cream); }
+.bg-light { background-color: var(--c-light-bg); }
+
+.overflow-hidden { overflow: hidden; }
+.flex-1 { flex: 1; min-width: 0; }
+.flex-grow { flex-grow: 1; }

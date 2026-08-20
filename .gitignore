@@ -1,0 +1,5 @@
+news_cache/
+manual_articles.json
+__pycache__/
+*.pyc
+output.pdf

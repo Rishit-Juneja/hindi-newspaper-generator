@@ -1,0 +1,485 @@
+{# ═══════════════════════════════════════════════════════════════════
+   Master HTML Template v5.0
+   Fixed-dimension layout, no overflow, no whitespace
+   ═══════════════════════════════════════════════════════════════════ #}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>{{ newspaper_name }} — {{ date_hindi }}</title>
+<link rel="stylesheet" href="file://{{ css_path }}">
+</head>
+<body>
+
+{# ═══════════════════════════════════════════════════════════════
+   PAGE 1 — FRONT PAGE
+   ═══════════════════════════════════════════════════════════════ #}
+<div class="page" id="page-1">
+  <div class="masthead">
+    <div class="masthead-tag">
+      <span>{{ tag_line }}</span>
+      <span>{{ rni_line }}</span>
+    </div>
+    <div class="masthead-banner">
+      <div class="masthead-title">{{ newspaper_name }}</div>
+      <div class="masthead-editor">
+        <div class="masthead-editor-info">
+          <div class="masthead-editor-title">{{ editor_title }}</div>
+          <div>{{ editor_name }}</div>
+        </div>
+        {% if founder_portrait %}
+        <img src="file://{{ founder_portrait }}" class="masthead-portrait" alt="Editor">
+        {% endif %}
+      </div>
+    </div>
+    <div class="masthead-info-bar">
+      <span>{{ date_info_line }}</span>
+      <span class="masthead-email-box">Email: {{ email }}</span>
+      <span>{{ edition }}, पृष्ठ : 08, मूल्य : {{ price }}</span>
+    </div>
+  </div>
+
+  <div class="page1-body">
+    {# Lead headline #}
+    {% if p1_articles|length > 0 %}
+    <div class="lead-headline">{{ p1_articles[0].title }}</div>
+    {% endif %}
+
+    {# Row 1: Left col (1/4), Center big (2/4), Right col (1/4) #}
+    <div class="row" style="flex: 1; overflow: hidden;">
+      {# Left Column #}
+      <div class="col-1" style="overflow: hidden;">
+        {% if p1_articles|length > 1 %}
+        <div class="article">
+          <div class="article-title">{{ p1_articles[1].title }}</div>
+          <div class="article-meta">{{ p1_articles[1].source }}</div>
+          <div class="article-body small">{{ p1_articles[1].body }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {# Center Huge #}
+      <div class="col-2" style="overflow: hidden;">
+        {% if p1_articles|length > 0 %}
+        <div class="article" style="padding-top: 0;">
+          {% if p1_articles[0].image_path %}
+          <div style="width: 100%; margin-bottom: 2mm;">
+            <img src="file://{{ p1_articles[0].image_path }}" style="width: 100%; object-fit: cover; max-height: 70mm;" alt="">
+          </div>
+          {% if p1_articles[0].credit %}
+          <div class="article-credit">{{ p1_articles[0].credit }}</div>
+          {% endif %}
+          {% endif %}
+          <div class="article-meta">{{ p1_articles[0].source }}</div>
+          <div class="article-body" style="column-count: 2; column-gap: 4mm; margin-top: 2mm;">
+            {{ p1_articles[0].body }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {# Right Column #}
+      <div class="col-1" style="overflow: hidden;">
+        {% if p1_articles|length > 2 %}
+        <div class="article">
+          <div class="article-title">{{ p1_articles[2].title }}</div>
+          <div class="article-meta">{{ p1_articles[2].source }}</div>
+          {% if p1_articles[2].image_path %}
+          <div style="width: 100%; margin-bottom: 2mm;">
+            <img src="file://{{ p1_articles[2].image_path }}" style="width: 100%; object-fit: cover; max-height: 40mm;" alt="">
+          </div>
+          {% endif %}
+          <div class="article-body small">{{ p1_articles[2].body }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Bottom row with remaining articles #}
+    {% if p1_articles|length > 3 %}
+    <div class="red-bar-heading">{{ p1_articles[3].title }}</div>
+    <div class="row" style="overflow: hidden;">
+      {% for art in p1_articles[3:] %}
+      <div class="col-1" style="overflow: hidden;">
+        <div class="article">
+          <div class="article-title small">{{ art.title }}</div>
+          <div class="article-meta">{{ art.source }}</div>
+          <div class="article-body small">{{ art.body }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Bottom ad strip to fill remaining space #}
+    <div class="ad-strip" style="margin-top: auto;">
+      {% for ad in ads[:4] %}
+      <div class="ad-box" style="border-left: 2pt solid {{ ad.color }};">
+        <div class="ad-name" style="color: {{ ad.color }};">{{ ad.name }}</div>
+        <div class="ad-line">{{ ad.line }}</div>
+        <div class="ad-phone">☎ {{ ad.phone }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">{{ contact_line }}</div>
+    <div class="footer-right">पृष्ठ 1 | {{ newspaper_name }}</div>
+  </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════════════
+   INNER PAGE MACRO — Used for pages 2, 3, 6, 7
+   ═══════════════════════════════════════════════════════════════ #}
+{% macro render_inner_page(page_num, articles, ad_slice_start=0) %}
+<div class="page" id="page-{{ page_num }}">
+  <div class="inner-header">
+    <div class="paper-name">{{ newspaper_name }}</div>
+    <div class="date-text">नई दिल्ली, {{ date_info_line }}</div>
+    <div class="page-num">{{ "%02d"|format(page_num) }}</div>
+  </div>
+
+  <div class="page-body" style="column-count: 4; column-gap: 4mm; column-rule: 1px solid var(--c-rule); padding-top: 2mm; overflow: hidden; flex: 1;">
+    {% for art in articles %}
+    <div class="article" style="break-inside: avoid; margin-bottom: 3mm;">
+      <div class="article-title">{{ art.title }}</div>
+      <div class="article-meta">{{ art.source }}</div>
+      {% if art.image_path %}
+      <div style="width: 100%; margin: 2mm 0; overflow: hidden; max-height: 45mm;">
+        <img src="file://{{ art.image_path }}" style="width: 100%; max-height: 45mm; object-fit: cover;" alt="">
+      </div>
+      {% endif %}
+      <div class="article-body small" style="margin-top: 1mm;">{{ art.body }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# Bottom ad strip fills remaining space #}
+  <div class="ad-strip" style="margin-top: auto; border-top: 2px solid var(--c-rule); padding-top: 2mm;">
+    {% for ad in all_ads[ad_slice_start:ad_slice_start + 4] %}
+    <div class="ad-box" style="border-left: 2pt solid {{ ad.color }};">
+      <div class="ad-name" style="color: {{ ad.color }};">{{ ad.name }}</div>
+      <div class="ad-line">{{ ad.line }}</div>
+      <div class="ad-phone">☎ {{ ad.phone }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">{{ contact_line }}</div>
+    <div class="footer-right">पृष्ठ {{ page_num }} | {{ newspaper_name }}</div>
+  </div>
+</div>
+{% endmacro %}
+
+{# ═══════════════════════════════════════════════════════════════
+   PAGE 2 — EDITORIAL & MAIN NEWS
+   ═══════════════════════════════════════════════════════════════ #}
+{% set p2_articles = news_pages[2] %}
+<div class="page" id="page-2">
+  <div class="inner-header">
+    <div class="paper-name">{{ newspaper_name }}</div>
+    <div class="date-text">नई दिल्ली, {{ date_info_line }}</div>
+    <div class="page-num">02</div>
+  </div>
+
+  <div class="page-body" style="overflow: hidden; flex: 1;">
+    {# Top section: Editorial (1 col) + Main Article (3 cols) #}
+    <div class="row" style="margin-top: 2mm; overflow: hidden;">
+      {# Editorial Column #}
+      <div class="col-1">
+        {% if p2_articles|length > 0 %}
+        <div class="article">
+          <div class="article-title" style="font-size: 24pt; text-align: center; border-bottom: 2px solid var(--c-red); margin-bottom: 2mm; padding-bottom: 2mm;">संपादकीय</div>
+          <div class="article-title small" style="margin-bottom: 4mm;">{{ p2_articles[0].title }}</div>
+          <div class="article-body small">{{ p2_articles[0].body }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {# Main Top Article #}
+      <div class="col-3">
+        {% if p2_articles|length > 1 %}
+        <div class="article" style="padding-left: 4mm; border-left: 1px solid var(--c-rule);">
+          <div class="article-title" style="font-size: 22pt; line-height: 1.1; margin-bottom: 4mm; font-weight: 800;">{{ p2_articles[1].title }}</div>
+          <div class="article-meta">{{ p2_articles[1].source }}</div>
+          <div class="article-body" style="column-count: 3; column-gap: 4mm;">
+            {% if p2_articles[1].image_path %}
+            <img src="file://{{ p2_articles[1].image_path }}" style="width: 45%; max-height: 55mm; object-fit: cover; margin-bottom: 2mm; float: right; margin-left: 2mm;">
+            {% endif %}
+            {{ p2_articles[1].body }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <hr class="hr-rule thick" style="margin: 3mm 0;">
+
+    {# Bottom section: remaining articles in 4 columns #}
+    <div style="column-count: 4; column-gap: 4mm; column-rule: 1px solid var(--c-rule); overflow: hidden;">
+      {% for art in p2_articles[2:] %}
+      <div class="article" style="break-inside: avoid; margin-bottom: 3mm;">
+        <div class="article-title">{{ art.title }}</div>
+        <div class="article-meta">{{ art.source }}</div>
+        <div class="article-body small" style="margin-top: 1mm;">{{ art.body }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Bottom ad strip #}
+  <div class="ad-strip" style="margin-top: auto; border-top: 2px solid var(--c-rule); padding-top: 2mm;">
+    {% for ad in ads[:4] %}
+    <div class="ad-box" style="border-left: 2pt solid {{ ad.color }};">
+      <div class="ad-name" style="color: {{ ad.color }};">{{ ad.name }}</div>
+      <div class="ad-line">{{ ad.line }}</div>
+      <div class="ad-phone">☎ {{ ad.phone }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">{{ contact_line }}</div>
+    <div class="footer-right">पृष्ठ 2 | {{ newspaper_name }}</div>
+  </div>
+</div>
+
+{{ render_inner_page(3, news_pages[3], 4) }}
+
+{# ═══════════════════════════════════════════════════════════════
+   PAGES 4-5 — AD PAGES (Full page advertisements)
+   ═══════════════════════════════════════════════════════════════ #}
+{% for page_num in [4, 5] %}
+<div class="page" id="page-{{ page_num }}">
+  <div class="inner-header">
+    <div class="paper-name">{{ newspaper_name }}</div>
+    <div class="date-text">नई दिल्ली, {{ date_info_line }}</div>
+    <div class="page-num">{{ "%02d"|format(page_num) }}</div>
+  </div>
+
+  <div class="ad-grid">
+    {% set ad_start = (page_num - 4) * 6 %}
+    {% for ad in all_ads[ad_start:ad_start + 6] %}
+    <div class="ad-grid-cell" style="background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);">
+      <div style="position: absolute; top: 0; left: 0; width: 4pt; height: 100%; background: {{ ad.color }};"></div>
+      <div class="ad-name" style="color: {{ ad.color }};">{{ ad.name }}</div>
+      <div style="width: 50%; height: 2px; background: {{ ad.color }}; margin: 2mm 0;"></div>
+      <div class="ad-line">{{ ad.line }}</div>
+      <div class="ad-phone" style="background: {{ ad.color }}; color: white;">☎ {{ ad.phone }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">विज्ञापन के लिए संपर्क करें : {{ contact_phone }}</div>
+    <div class="footer-right">पृष्ठ {{ page_num }} | {{ newspaper_name }}</div>
+  </div>
+</div>
+{% endfor %}
+
+{{ render_inner_page(6, news_pages[6], 0) }}
+{{ render_inner_page(7, news_pages[7], 4) }}
+
+{# ═══════════════════════════════════════════════════════════════
+    PAGE 8 — SPORTS / BACK PAGE
+    ═══════════════════════════════════════════════════════════════ #}
+{% set p8_articles = news_pages[8] %}
+<div class="page" id="page-8">
+  <div class="inner-header">
+    <div class="paper-name">{{ newspaper_name }}</div>
+    <div class="date-text">नई दिल्ली, {{ date_info_line }}</div>
+    <div class="page-num">08</div>
+  </div>
+
+  <div class="news-body" style="overflow: hidden;">
+    {# Sport headline #}
+    {% if p8_articles|length > 0 %}
+    <div class="lead-headline giant" style="text-align: center; margin-bottom: 3mm; font-size: 28pt;">{{ p8_articles[0].title }}</div>
+    {% else %}
+    <div class="lead-headline giant" style="text-align: center; margin-bottom: 3mm; font-size: 28pt;">खेल जगत</div>
+    {% endif %}
+
+    {# 3-column grid with centerpiece #}
+    <div style="display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 4mm; flex: 1; overflow: hidden;">
+
+      {# Left column articles #}
+      <div style="border-right: 1px solid var(--c-rule); padding-right: 3mm; overflow: hidden;">
+        {% if p8_articles|length > 0 %}
+        <div class="article" style="margin-bottom: 3mm;">
+          <div class="article-body small">{{ p8_articles[0].body }}</div>
+        </div>
+        {% endif %}
+        {% for art in p8_articles[1:3] %}
+        <div class="article" style="margin-bottom: 3mm;">
+          <div class="article-title" style="font-size: 12pt;">{{ art.title }}</div>
+          <div class="article-body small" style="margin-top: 1mm;">{{ art.body }}</div>
+        </div>
+        {% endfor %}
+        
+        {# Fill whitespace with sports trivia if not enough articles #}
+        {% if p8_articles|length < 3 %}
+        <div style="background: linear-gradient(135deg, #fff8e1, #ffecb3); padding: 3mm; border-radius: 2mm; margin-top: 2mm;">
+          <div style="font-weight: 700; font-size: 11pt; color: #e65100; margin-bottom: 2mm;">🏆 खेल तथ्य</div>
+          <div style="font-size: 9pt; line-height: 1.4;">
+            {% for fact in sport_trivia %}
+            • {{ fact }}<br>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {# CENTER — Sport image centerpiece #}
+      <div style="display: flex; align-items: center; justify-content: center; padding: 3mm; overflow: hidden;">
+        {% if sport_theme == "football" %}
+        <div style="text-align: center; width: 100%;">
+          <img src="assets/football.png" style="width: 80%; max-height: 100mm; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));" alt="Football" onerror="this.style.display='none'">
+          <div style="margin-top: 3mm; font-family: var(--font-cond); font-size: 20pt; font-weight: 800; color: var(--c-red);">फुटबॉल विशेष</div>
+          {# Mini scoreboard #}
+          <div style="margin-top: 3mm; background: #1b5e20; color: white; padding: 2mm; border-radius: 2mm; font-size: 9pt;">
+            <div style="font-weight: 700; margin-bottom: 1mm;">लीग टेबल</div>
+            <table style="width: 100%; font-size: 8pt;">
+              <tr><td>1. मैन सिटी</td><td style="text-align:right">72</td></tr>
+              <tr><td>2. आर्सेनल</td><td style="text-align:right">68</td></tr>
+              <tr><td>3. लिवरपूल</td><td style="text-align:right">65</td></tr>
+            </table>
+          </div>
+        </div>
+        {% elif sport_theme == "cricket" %}
+        <div style="text-align: center; width: 100%;">
+          <img src="assets/cricket.png" style="width: 80%; max-height: 100mm; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));" alt="Cricket" onerror="this.style.display='none'">
+          <div style="margin-top: 3mm; font-family: var(--font-cond); font-size: 20pt; font-weight: 800; color: var(--c-red);">क्रिकेट विशेष</div>
+          {# IPL Points Table #}
+          <div style="margin-top: 3mm; background: #1a237e; color: white; padding: 2mm; border-radius: 2mm; font-size: 9pt;">
+            <div style="font-weight: 700; margin-bottom: 1mm;">IPL 2026 पॉइंट्स टेबल</div>
+            <table style="width: 100%; font-size: 8pt;">
+              <tr><td>1. मुंबई इंडियंस</td><td style="text-align:right">16</td></tr>
+              <tr><td>2. चेन्नई सुपर किंग्स</td><td style="text-align:right">14</td></tr>
+              <tr><td>3. कोलकाता नाइट राइडर्स</td><td style="text-align:right">14</td></tr>
+            </table>
+          </div>
+        </div>
+        {% elif sport_theme == "tennis" %}
+        <div style="text-align: center; width: 100%;">
+          <img src="assets/tennis.png" style="width: 80%; max-height: 100mm; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));" alt="Tennis" onerror="this.style.display='none'">
+          <div style="margin-top: 3mm; font-family: var(--font-cond); font-size: 20pt; font-weight: 800; color: var(--c-red);">टेनिस विशेष</div>
+        </div>
+        {% elif sport_theme == "javelin" %}
+        <div style="text-align: center; width: 100%;">
+          <img src="assets/javelin.svg" style="width: 80%; max-height: 100mm; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));" alt="Javelin" onerror="this.style.display='none'">
+          <div style="margin-top: 3mm; font-family: var(--font-cond); font-size: 20pt; font-weight: 800; color: var(--c-red);">एथलेटिक्स विशेष</div>
+        </div>
+        {% else %}
+        {# Default: Sudoku puzzle #}
+        <div style="width: 100%; padding: 4mm; background: linear-gradient(135deg, #e3f2fd, #bbdefb); border: 2px solid #1976d2; border-radius: 3mm; text-align: center;">
+          <div style="color: #0d47a1; font-size: 18pt; font-weight: 800; font-family: var(--font-cond); margin-bottom: 3mm;">दिमागी कसरत : सुडोकू</div>
+          <table style="margin: 0 auto; border-collapse: collapse; border: 3px solid #000; width: 90%; background: #fff;">
+            {% for row in [
+              ['5','3',' ',' ','7',' ',' ',' ',' '],
+              ['6',' ',' ','1','9','5',' ',' ',' '],
+              [' ','9','8',' ',' ',' ',' ','6',' '],
+              ['8',' ',' ',' ','6',' ',' ',' ','3'],
+              ['4',' ',' ','8',' ','3',' ',' ','1'],
+              ['7',' ',' ',' ','2',' ',' ',' ','6'],
+              [' ','6',' ',' ',' ',' ','2','8',' '],
+              [' ',' ',' ','4','1','9',' ',' ','5'],
+              [' ',' ',' ',' ','8',' ',' ','7','9']
+            ] %}
+            {% set r_idx = loop.index %}
+            <tr>
+              {% for cell in row %}
+              <td style="border: 1px solid #666; width: 11.1%; height: 20px; text-align: center; font-size: 12pt; font-family: sans-serif; font-weight: bold; {{ 'border-right: 2px solid #000;' if loop.index % 3 == 0 else '' }} {{ 'border-bottom: 2px solid #000;' if r_idx % 3 == 0 else '' }}">{{ cell }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </table>
+          <div style="margin-top: 2mm; font-size: 9pt; color: #333;">क्या आप इस पहेली को सुलझा सकते हैं?</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {# Right column articles #}
+      <div style="border-left: 1px solid var(--c-rule); padding-left: 3mm; overflow: hidden;">
+        {% for art in p8_articles[3:5] %}
+        <div class="article" style="margin-bottom: 3mm;">
+          <div class="article-title" style="font-size: 12pt;">{{ art.title }}</div>
+          <div class="article-body small" style="margin-top: 1mm;">{{ art.body }}</div>
+        </div>
+        {% endfor %}
+        
+        {# Fill whitespace with sports scoreboard if not enough articles #}
+        {% if p8_articles|length < 5 %}
+        <div style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); padding: 3mm; border-radius: 2mm; margin-top: 2mm; border-left: 3px solid #2e7d32;">
+          <div style="font-weight: 700; font-size: 11pt; color: #2e7d32; margin-bottom: 2mm;">📊 आज के मैच परिणाम</div>
+          <div style="font-size: 9pt; line-height: 1.5;">
+            <strong>{{ match_title }}</strong><br>
+            {{ match_score }}<br>
+            <em>{{ match_detail }}</em>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Bottom section — remaining sport news in 3 columns #}
+    {% if p8_articles|length > 5 %}
+    <div style="border-top: 2px solid var(--c-red); padding-top: 3mm; margin-top: 3mm; column-count: 3; column-gap: 4mm; column-rule: 1px solid var(--c-rule); overflow: hidden;">
+      {% for art in p8_articles[5:] %}
+      <div class="article" style="break-inside: avoid; margin-bottom: 3mm;">
+        <div class="article-title">{{ art.title }}</div>
+        <div class="article-meta">{{ art.source }}</div>
+        <div class="article-body small" style="margin-top: 1mm;">{{ art.body }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {# Fill with creative sports content when no more articles #}
+    <div style="border-top: 2px solid var(--c-red); padding-top: 3mm; margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm;">
+      {# Sports Quote #}
+      <div style="background: linear-gradient(135deg, #fce4ec, #f8bbd0); padding: 3mm; border-radius: 2mm; text-align: center;">
+        <div style="font-size: 24pt; color: #c2185b;">"</div>
+        <div style="font-size: 10pt; font-style: italic; line-height: 1.4;">
+          "{{ sport_quote_text }}"
+        </div>
+        <div style="font-size: 9pt; font-weight: 700; margin-top: 2mm; color: #880e4f;">— {{ sport_quote_person }}</div>
+      </div>
+      
+      {# Upcoming Matches #}
+      <div style="background: linear-gradient(135deg, #e3f2fd, #bbdefb); padding: 3mm; border-radius: 2mm;">
+        <div style="font-weight: 700; font-size: 11pt; color: #0d47a1; margin-bottom: 2mm;">📅 आगामी मैच</div>
+        <div style="font-size: 9pt; line-height: 1.5;">
+          <strong>क्रिकेट:</strong><br>
+          IND vs AUS - 5 जुलाई<br>
+          <strong>फुटबॉल:</strong><br>
+          आर्सेनल vs लिवरपूल - 6 जुलाई<br>
+          <strong>बैडमिंटन:</strong><br>
+          सेमीफाइनल - 4 जुलाई
+        </div>
+      </div>
+      
+      {# Sports Awards #}
+      <div style="background: linear-gradient(135deg, #fff3e0, #ffe0b2); padding: 3mm; border-radius: 2mm;">
+        <div style="font-weight: 700; font-size: 11pt; color: #e65100; margin-bottom: 2mm;">🏅 खेल पुरस्कार 2026</div>
+        <div style="font-size: 9pt; line-height: 1.5;">
+          <strong>अर्जुन अवार्ड:</strong><br>
+          नीरज चोपड़ा, एजेन मेनन<br>
+          <strong>ध्यानचंद अवार्ड:</strong><br>
+          भारतीय हॉकी टीम<br>
+          <strong>राजीव गांधी खेल रत्न:</strong><br>
+          कोच सुबु सिंह
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">{{ contact_line }}</div>
+    <div class="footer-right">पृष्ठ 8 | {{ newspaper_name }}</div>
+  </div>
+</div>
+
+</body>
+</html>
